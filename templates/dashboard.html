@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">Overview</p>
+        <h1>Track your LeetCode reps and target weak spots.</h1>
+        <p class="subtle">Signed in as {{ current_user.username }}. Sync from LeetCode or log a solve to keep the recs fresh.</p>
+    </div>
+    <div class="metrics">
+        <div class="metric-card">
+            <p class="label">Total solved</p>
+            <p class="value">{{ solves|length }}</p>
+        </div>
+        <div class="metric-card">
+            <p class="label">Difficulty mix</p>
+            <div class="chip-row">
+                {% for level, count in difficulty_stats.items() %}
+                <span class="chip">{{ level }}: {{ count }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="grid">
+    <div class="panel">
+        <header class="panel-head">
+            <div>
+                <p class="eyebrow">Weakest topics</p>
+                <h2>Practice priorities</h2>
+            </div>
+        </header>
+        <ul class="list">
+            {% for topic, score in weaknesses %}
+            <li class="list-item">
+                <div>
+                    <strong>{{ topic }}</strong>
+                    <p class="subtle">Score {{ "%.2f"|format(score) }} — lower coverage vs. your average.</p>
+                </div>
+            </li>
+            {% else %}
+            <li class="list-item">No data yet. Log a solve to see targeted topics.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="panel">
+        <header class="panel-head">
+            <div>
+                <p class="eyebrow">Recommendations</p>
+                <h2>Next up</h2>
+            </div>
+            <a class="ghost" href="{{ url_for('add_solve') }}">Log new solve</a>
+        </header>
+        <ul class="list">
+            {% for rec in recommendations %}
+            <li class="list-item">
+                <div>
+                    <a href="{{ rec.url }}" target="_blank" rel="noopener" class="title">{{ rec.title }}</a>
+                    <p class="subtle">{{ rec.difficulty }} · {{ rec.topics | join(', ') }}</p>
+                </div>
+                <a class="chip" href="{{ rec.url }}" target="_blank" rel="noopener">Open</a>
+            </li>
+            {% else %}
+            <li class="list-item">No recommendations yet. Add a solve to personalize suggestions.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+<section class="panel">
+    <header class="panel-head">
+        <div>
+            <p class="eyebrow">Import</p>
+            <h2>Sync recent LeetCode submissions</h2>
+            <p class="subtle">Pulls your last N accepted submissions and tags them with topics/difficulty via the public GraphQL API.</p>
+        </div>
+    </header>
+    <form class="form" method="post" action="{{ url_for('sync_leetcode') }}">
+        <label>
+            <span>LeetCode username</span>
+            <input type="text" name="lc_username" placeholder="your-handle" required>
+        </label>
+        <label>
+            <span>Session cookie (optional for private profiles)</span>
+            <input type="text" name="lc_session" placeholder="LEETCODE_SESSION">
+        </label>
+        <label>
+            <span>How many recent solves?</span>
+            <input type="number" name="limit" min="1" max="30" value="10">
+        </label>
+        <div class="actions">
+            <button type="submit">Sync now</button>
+            <p class="subtle">We do not store your cookie; it is used only for this request.</p>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <header class="panel-head">
+        <div>
+            <p class="eyebrow">Progress log</p>
+            <h2>Recent solves</h2>
+        </div>
+        <a class="ghost" href="{{ url_for('add_solve') }}">Add solve</a>
+    </header>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Difficulty</th>
+                <th>Topics</th>
+                <th>Solved at (UTC)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for solve in solves %}
+            <tr>
+                <td>
+                    {% if solve.source_url %}
+                    <a href="{{ solve.source_url }}" target="_blank" rel="noopener">{{ solve.title }}</a>
+                    {% else %}
+                    {{ solve.title }}
+                    {% endif %}
+                </td>
+                <td>{{ solve.difficulty }}</td>
+                <td>{{ solve.topics | join(', ') }}</td>
+                <td>{{ solve.solved_at | dt }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No solves logged yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section class="panel">
+    <header class="panel-head">
+        <div>
+            <p class="eyebrow">API</p>
+            <h2>JSON access</h2>
+            <p class="subtle">Authenticated endpoints for integrations and CLI use.</p>
+        </div>
+    </header>
+    <ul class="list">
+        <li class="list-item"><code>GET /api/solves</code> – List your solves.</li>
+        <li class="list-item"><code>POST /api/solves</code> – Body: <code>{ "title": "...", "difficulty": "Medium", "topics": ["Graph"], "source_url": "" }</code></li>
+        <li class="list-item"><code>GET /api/recommendations</code> – Ranked practice list.</li>
+        <li class="list-item"><code>GET /api/topics</code> – Topic and difficulty breakdown.</li>
+    </ul>
+</section>
+{% endblock %}

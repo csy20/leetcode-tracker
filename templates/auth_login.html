@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel form-panel">
+    <header class="panel-head">
+        <div>
+            <p class="eyebrow">Welcome back</p>
+            <h2>Sign in to your tracker</h2>
+        </div>
+        <a class="ghost" href="{{ url_for('register') }}">Need an account?</a>
+    </header>
+    <form method="post" class="form">
+        <label>
+            <span>Username</span>
+            <input type="text" name="username" placeholder="your-handle" required>
+        </label>
+        <label>
+            <span>Password</span>
+            <input type="password" name="password" required>
+        </label>
+        <div class="actions">
+            <button type="submit">Login</button>
+            <a class="ghost" href="{{ url_for('register') }}">Create account</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

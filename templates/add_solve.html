@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel form-panel">
+    <header class="panel-head">
+        <div>
+            <p class="eyebrow">New solve</p>
+            <h2>Log a completed problem</h2>
+        </div>
+        <a class="ghost" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+    </header>
+    <form method="post" class="form">
+        <label>
+            <span>Problem title</span>
+            <input type="text" name="title" placeholder="e.g., Word Ladder" required>
+        </label>
+        <label>
+            <span>Difficulty</span>
+            <select name="difficulty" required>
+                <option value="Easy">Easy</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Hard">Hard</option>
+            </select>
+        </label>
+        <div class="topic-picker">
+            <span>Topics</span>
+            <div class="chip-row">
+                {% for topic in topics %}
+                <label class="chip checkbox">
+                    <input type="checkbox" name="topics" value="{{ topic }}">
+                    <span>{{ topic }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        <label>
+            <span>Custom topics (comma separated)</span>
+            <input type="text" name="custom_topics" placeholder="e.g., Bitmask, Math Tricks">
+        </label>
+        <label>
+            <span>Source URL (optional)</span>
+            <input type="url" name="source_url" placeholder="https://leetcode.com/problems/...">
+        </label>
+        <div class="actions">
+            <button type="submit">Save solve</button>
+            <a class="ghost" href="{{ url_for('dashboard') }}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
